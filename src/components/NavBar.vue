@@ -22,8 +22,10 @@
   font-size: .85rem;
   text-transform: uppercase;
   letter-spacing: .04em;
-  mix-blend-mode: difference;
-  color: #fff;
+  background: rgba(239, 236, 230, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(20, 20, 20, .12);
+  color: #141414;
 }
 .nav a { color: inherit; text-decoration: none; }
 .brand { font-weight: 600; }

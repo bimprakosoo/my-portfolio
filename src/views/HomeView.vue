@@ -41,7 +41,7 @@
       </header>
       <ol class="rows" @mouseleave="hovered = null" @mousemove="onMove">
         <li v-for="(item, i) in items" :key="item.title" class="row reveal"
-            @mouseenter="hovered = item" @click="selectedItem = item">
+            @mouseenter="hovered = item" @click="openProject(item)">
           <span class="idx">{{ String(i + 1).padStart(2, '0') }}</span>
           <span class="title">{{ item.title }}</span>
           <span class="stack">{{ item.stack }}</span>
@@ -52,9 +52,9 @@
            :style="{ transform: `translate(${mouse.x}px, ${mouse.y}px)` }" />
     </section>
 
-    <v-dialog :model-value="!!selectedItem" @update:model-value="selectedItem = null" max-width="960" scroll-strategy="none">
-      <div v-if="selectedItem" class="modal">
-        <button class="close" @click="selectedItem = null">Close ✕</button>
+    <dialog ref="dialog" class="modal" @close="selectedItem = null" @click="$event.target === $refs.dialog && $refs.dialog.close()">
+      <div v-if="selectedItem">
+        <button class="close" @click="$refs.dialog.close()">Close ✕</button>
         <img :src="selectedItem.img" :alt="selectedItem.title" />
         <div class="modal-body">
           <div>
@@ -68,7 +68,7 @@
           </div>
         </div>
       </div>
-    </v-dialog>
+    </dialog>
 
     <!-- SERVICES -->
     <section class="section">
@@ -163,52 +163,56 @@ export default defineComponent({
           points: ['Led the migration of a travel web app from WordPress to CodeIgniter.'] },
       ],
       items: [
-        { title: 'Haloteach', stack: 'CodeIgniter, MySQL', img: "haloteach.png", category : "Web", description: '\n' +
+        { title: 'Haloteach', stack: 'CodeIgniter, MySQL', img: "haloteach.webp", category : "Web", description: '\n' +
             'Haloteach is a website where teachers and students can engage in online learning. For teachers, there are several features such as creating classes for students to choose from, creating quizzes, ' +
             'and uploading learning materials. As for students, they can select classes they want to take, participate in quizzes provided by teachers, access free materials from the classes they enroll in, and provide ratings for ' +
             'teachers/classes they attend. Additionally, Haloteach collaborates with external tutoring services that wish to enter the world of online learning.',
           url: ""
         },
-        { title: 'Halokes', stack: 'CodeIgniter, MySQL', img: "halokes.png", category : "Web", description: '\n' +
+        { title: 'Halokes', stack: 'CodeIgniter, MySQL', img: "halokes.webp", category : "Web", description: '\n' +
             'Halokes is a website/application for school administration. In this system, the school can perform various tasks such as managing class schedules, the latest curriculum, teacher/student attendance, extracurricular activities, ' +
             'and more. On the other hand, students can submit assignments, view their grade history from past semesters, or check their attendance records.',
           url: ""
         },
-        { title: 'Nitromax', stack: 'CodeIgniter, MySQL', img: "nitromax.png", category : "Web", description: 'Nitromax is a system designed to monitor nitrogen filling stations commonly found at gas stations. In addition to nitrogen filling, the system allows users to view sales data, such as tire repair transactions, ' +
+        { title: 'Nitromax', stack: 'CodeIgniter, MySQL', img: "nitromax.webp", category : "Web", description: 'Nitromax is a system designed to monitor nitrogen filling stations commonly found at gas stations. In addition to nitrogen filling, the system allows users to view sales data, such as tire repair transactions, ' +
             'oil sales, tire replacement services, and more. Clients can perform various tasks on the Nitromax website, such as viewing sales data, modifying prices for goods/services, adding new services/products, monitoring operator attendance, and more. In addition to the website, ' +
             'Nitromax utilizes a mobile application to connect the nitrogen machine to the Nitromax system.',
           url: ""
         },
-        { title: 'Autoglaze POS', stack: 'Laravel, MySQL', img: "autoglaze.png", category : "Web", description: 'Autoglaze is a POS system for car wash and other transactions. The application utilizes a mobile app and a website to monitor car wash transactions. The car wash service provider can perform various ' +
+        { title: 'Autoglaze POS', stack: 'Laravel, MySQL', img: "autoglaze.webp", category : "Web", description: 'Autoglaze is a POS system for car wash and other transactions. The application utilizes a mobile app and a website to monitor car wash transactions. The car wash service provider can perform various ' +
             'actions using the application, such as inputting the car license plate, selecting services chosen by customers, adding desired extras, and more. Additionally, through the website system, the car wash service provider can monitor sales data, add new products/services, ' +
             'modify prices, create vouchers and promotions, and perform other related tasks.',
           url: ""
         },
-        { title: 'United Tractors', stack: 'CodeIgniter, MySQL', img: "united_tractor.png", category : "Web", description: 'United Tractor is a website designed to monitor construction projects undertaken by United Tractor. It offers several features such as financial expense management, progress tracking for each construction project, a directory system, ' +
+        { title: 'United Tractors', stack: 'CodeIgniter, MySQL', img: "united_tractor.webp", category : "Web", description: 'United Tractor is a website designed to monitor construction projects undertaken by United Tractor. It offers several features such as financial expense management, progress tracking for each construction project, a directory system, ' +
             'geolocation services, and more.',
           url: ""
         },
-        { title: 'Simple Trello', stack: 'Next.js, Firebase', img: "track-task.png", category : "Web", description: 'A simple trello clone to track your task.',
+        { title: 'Simple Trello', stack: 'Next.js, Firebase', img: "track-task.webp", category : "Web", description: 'A simple trello clone to track your task.',
           url: "https://simple-trello-theta.vercel.app/"
         },
-        { title: 'Article Summarizer', stack: 'React, Vite, RapidAPI', img: "article-summarize.png", category : "Web", description: 'A simple application to summarize articles and youtube videos.',
+        { title: 'Article Summarizer', stack: 'React, Vite, RapidAPI', img: "article-summarize.webp", category : "Web", description: 'A simple application to summarize articles and youtube videos.',
           url: "https://article-youtube-summarize.vercel.app/"
         },
-        { title: 'Jeruk Emas', stack: 'Unity, C#', img: "jeruk_emas.png", category : "Game", description: 'Jeruk Emas is a Unity-based game where the player\'s objective is to find the golden orange while avoiding enemy pursuit. The enemy objects utilize two algorithms to chase the player. The first algorithm is A*, which finds the fastest path to the player. ' +
+        { title: 'Jeruk Emas', stack: 'Unity, C#', img: "jeruk_emas.webp", category : "Game", description: 'Jeruk Emas is a Unity-based game where the player\'s objective is to find the golden orange while avoiding enemy pursuit. The enemy objects utilize two algorithms to chase the player. The first algorithm is A*, which finds the fastest path to the player. ' +
             'The second algorithm is FSM (Finite State Machine), which has multiple states for chasing the player.',
           url: ""
         },
-        { title: 'Link Changer Bot', stack: 'Node.js, discord.js', img: "link-changer.png", category : "Discord bot", description: 'A Discord Bot that has function to automatically modified url video from twitter, tiktok, and instagram so it can be played on discord without click the link because sometimes those url ' +
+        { title: 'Link Changer Bot', stack: 'Node.js, discord.js', img: "link-changer.webp", category : "Discord bot", description: 'A Discord Bot that has function to automatically modified url video from twitter, tiktok, and instagram so it can be played on discord without click the link because sometimes those url ' +
             'got error and can not be played. It is using existing library from other people github, so the bot only change the url.',
           url: "https://github.com/bimprakosoo/link-changer-bot"
         },
-        { title: 'ChatGPT Bot', stack: 'Node.js, OpenAI', img: "chatgpt.png", category : "Discord bot", description: 'A Discord Bot that can answer your question like chatGPT. Using gpt 3.5 as a model for this bot, now you can ask anything in your server.',
+        { title: 'ChatGPT Bot', stack: 'Node.js, OpenAI', img: "chatgpt.webp", category : "Discord bot", description: 'A Discord Bot that can answer your question like chatGPT. Using gpt 3.5 as a model for this bot, now you can ask anything in your server.',
           url: "https://github.com/bimprakosoo/chatGPT-bot"
         },
       ],
     };
   },
   methods: {
+    openProject(item) {
+      this.selectedItem = item;
+      this.$refs.dialog.showModal();
+    },
     onMove(e) {
       this.mouse = { x: e.clientX + 24, y: e.clientY - 120 };
     },
@@ -344,7 +348,13 @@ em { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-w
 .foot nav { display: flex; gap: 24px; }
 
 /* modal */
-.modal { background: #efece6; color: #141414; position: relative; max-height: 90vh; overflow-y: auto; }
+.modal {
+  width: min(960px, 92vw); max-height: 90vh; overflow-y: auto;
+  margin: auto; padding: 0; border: 0;
+  background: #efece6; color: #141414;
+}
+.modal::backdrop { background: rgba(20, 20, 20, .7); }
+.modal > div { position: relative; }
 .modal img { width: 100%; max-height: 460px; object-fit: contain; background: #dedad2; display: block; }
 .modal-body { display: grid; grid-template-columns: 1fr 1.4fr; gap: 32px; padding: 32px; }
 .modal-body h3 { font-size: 2.4rem; font-weight: 600; letter-spacing: -.03em; margin-top: 6px; }
