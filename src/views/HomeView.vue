@@ -1,354 +1,368 @@
 <template>
-  <v-app id="home">
-    <NavBar/>
-    <v-container fluid>
-      <div class="head">
-        <v-row>
-          <v-col cols="6">
-            <div style="position: relative" class="mt-16">
-              <h1 class="text-grey">Hello,</h1>
-              <h1 class="text-white">I'm Bimo Prakoso</h1>
-              <span class="text-grey">Backend Developer</span><br/>
-              <v-btn tile dark class="text-yellow mt-8" variant="outlined"><a href="bimo-resume.pdf" download class="text-yellow" style="text-decoration: none">Download CV</a></v-btn>
-              <v-btn tile dark class="text-yellow mt-8" variant="outlined" @click="scroll('contact')" style="margin-left: 10px">Contact Me</v-btn>
-            </div>
-          </v-col>
-          <v-col cols="6">
-            <div style="position: relative; z-index: 9999" class="mt-16">
-              <v-img src="avatar.png" contain max-height="300"></v-img>
-            </div>
-          </v-col>
-        </v-row>
+  <div class="page">
+    <NavBar />
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="hero-top">
+        <h1 class="display">
+          <span class="line">Backend &amp;</span>
+          <span class="line"><em>Magento&nbsp;2</em></span>
+          <span class="line">developer.</span>
+        </h1>
+        <CodeTyper class="typer" />
       </div>
-      <div class="text-center mt-16">
-        <h2>Skill</h2>
-        <div style="width:120px; margin: 0 auto">
-          <v-slider v-model="slider2" color="yellow"></v-slider>
+      <div class="hero-foot">
+        <p class="intro">
+          I'm Bimo, a developer from Malang, Indonesia. I've spent the last few years building
+          school systems, POS apps and REST APIs, and now I build and extend Magento 2 stores.
+        </p>
+        <div class="hero-meta">
+          <a href="bimo-resume.pdf" download class="link">Download CV ↓</a>
+          <a href="#work" class="link">See work ↘</a>
         </div>
       </div>
-      <v-col cols="12" class="padd" id="skill">
-        <div class="first" id="project">
-          <v-row>
-            <v-col cols="12">
-              <div class="child">
-                <v-img src="laravel.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">Laravel</h3>
-              </div>
-              <div class="child">
-                <v-img src="codeigniter.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">Codeigniter</h3>
-              </div>
-              <div class="child">
-                <v-img src="rest-api.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">RestAPI</h3>
-              </div>
-              <div class="child">
-                <v-img src="mysql.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">MySQL</h3>
-              </div>
-              <div class="child">
-                <v-img src="vue.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">Vue.js</h3>
-              </div>
-              <div class="child">
-                <v-img src="git.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">GIT</h3>
-              </div>
-              <div class="child">
-                <v-img src="javascript.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">Javascript</h3>
-              </div>
-              <div class="child">
-                <v-img src="unity.jpg" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">Unity</h3>
-              </div>
-              <div class="child">
-                <v-img src="nodejs.png" height="50px"></v-img>
-                <h3 class="ml-3 mt-4">Node.js</h3>
-              </div>
-            </v-col>
-          </v-row>
-          <v-divider></v-divider>
-        </div>
-      </v-col>
-      <v-col cols="12" sm="12" id="portfolio" class="port">
-        <div class="text-center mt-4 ">
-          <h2>Portfolio</h2>
-          <div style="width:120px; margin: 0 auto">
-            <v-slider v-model="slider2" color="yellow"></v-slider>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="track">
+        <span v-for="n in 2" :key="n">
+          <template v-for="s in marquee" :key="s">{{ s }} <b>✳</b> </template>
+        </span>
+      </div>
+    </div>
+
+    <!-- WORK -->
+    <section id="work" class="section">
+      <header class="sec-head">
+        <span class="num">(01)</span>
+        <h2>Selected work</h2>
+        <span class="count">{{ items.length }} projects</span>
+      </header>
+      <ol class="rows" @mouseleave="hovered = null" @mousemove="onMove">
+        <li v-for="(item, i) in items" :key="item.title" class="row reveal"
+            @mouseenter="hovered = item" @click="selectedItem = item">
+          <span class="idx">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="title">{{ item.title }}</span>
+          <span class="stack">{{ item.stack }}</span>
+          <span class="cat">{{ item.category }}</span>
+        </li>
+      </ol>
+      <img v-if="hovered" class="peek" :src="hovered.img" alt=""
+           :style="{ transform: `translate(${mouse.x}px, ${mouse.y}px)` }" />
+    </section>
+
+    <v-dialog :model-value="!!selectedItem" @update:model-value="selectedItem = null" max-width="960" scroll-strategy="none">
+      <div v-if="selectedItem" class="modal">
+        <button class="close" @click="selectedItem = null">Close ✕</button>
+        <img :src="selectedItem.img" :alt="selectedItem.title" />
+        <div class="modal-body">
+          <div>
+            <p class="label">{{ selectedItem.category }} — {{ selectedItem.stack }}</p>
+            <h3>{{ selectedItem.title }}</h3>
+          </div>
+          <div>
+            <p>{{ selectedItem.description.trim() }}</p>
+            <a v-if="selectedItem.url" :href="selectedItem.url" target="_blank" rel="noopener" class="link">Visit project ↗</a>
+            <p v-else class="label">Client project — not public</p>
           </div>
         </div>
-        <div class="d-flex justify-center mb-6">
-          <v-btn :color="getButtonColor('All')" class="mr-2" @click="selectCategory('All')">All</v-btn>
-          <v-btn :color="getButtonColor('Web')" class="mr-2" @click="selectCategory('Web')">Web</v-btn>
-          <v-btn :color="getButtonColor('Game')" class="mr-2" @click="selectCategory('Game')">Game</v-btn>
-          <v-btn :color="getButtonColor('Discord')" class="mr-2" @click="selectCategory('Discord')">Discord Bot</v-btn>
-        </div>
-      </v-col>
-      <v-dialog v-model="dialog" max-width="1000px" class="img-port">
-        <v-card>
-          <v-carousel hide-delimiters v-model="carouselIndex" style="height: 800px !important">
-            <v-carousel-item v-for="(item, index) in carouselItems" :key="index" style="display: flex">
-              <div>
-                <v-img :src="item.img" height="600px" contain></v-img>
-                <div class="text-description">{{ item.description }}</div>
-                <div class="text-framework">{{ item.framework }}</div>
-                <div class="text-url"><a :href="item.url" target="_blank">Check Github / Link Project</a></div>
-              </div>
-            </v-carousel-item>
-          </v-carousel>
-        </v-card>
-      </v-dialog>
-      <v-col cols="12" class="imgHover">
-        <v-row class="fill-height" align="center" justify="center">
-          <template v-for="(item, i) in filteredItems" :key="i">
-            <v-col cols="12" md="4">
-              <v-hover v-slot="{ isHovering, props }">
-                <v-card :elevation="isHovering ? 12 : 2" :class="{'on-hover': isHovering}" v-bind="props" @click="openModal(item, i)">
-                  <v-img :src="item.img" height="225px" cover></v-img>
-                </v-card>
-              </v-hover>
-            </v-col>
-          </template>
-        </v-row>
-      </v-col>
-      <v-col cols="12" sm="12">
-        <div class="d-flex justify-center mb-6">
-          <v-btn v-if="filteredItems.length >= 6" color="#FBDF7E" class="mt-4" @click="loadMore">Load More</v-btn>
-        </div>
-      </v-col>
-      <v-col cols="12" id="contact">
-        <div class="hire">
-          <v-row>
-            <v-col cols="12" sm="10">
-              <h1 class="mt-9 text-white">Hire me for your awesome project</h1>
-              <p class="text-grey">
-                If you are interested in collaborating with me, please contact me via email.
-              </p>
-            </v-col>
-            <v-col cols="12" sm="2">
-              <a :href="'mailto:biimoprakosoo@gmail.com'" class="mt-15">
-                <v-btn color="#FBDF7E" class="mt-15">Hire Me</v-btn>
-              </a>
-            </v-col>
-          </v-row>
-        </div>
-      </v-col>
-      <div class="social-icons">
-        <v-btn icon href="https://gitlab.com/bimprakosoo" style="margin-bottom: 20px" target="_blank">
-          <v-icon icon="fa-brands fa-gitlab"></v-icon>
-        </v-btn>
-        <v-btn icon href="https://github.com/bimprakosoo" style="margin-bottom: 20px" target="_blank">
-          <v-icon icon="fa-brands fa-github"></v-icon>
-        </v-btn>
-        <v-btn icon href="https://www.linkedin.com/in/bimooprakosoo/" target="_blank">
-          <v-icon icon="fa-brands fa-linkedin"></v-icon>
-        </v-btn>
       </div>
-    </v-container>
-  </v-app>
+    </v-dialog>
+
+    <!-- SERVICES -->
+    <section class="section">
+      <header class="sec-head">
+        <span class="num">(02)</span>
+        <h2>What I do</h2>
+      </header>
+      <div class="services">
+        <div v-for="s in services" :key="s.title" class="service reveal">
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+          <ul><li v-for="t in s.tools" :key="t">{{ t }}</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="section">
+      <header class="sec-head">
+        <span class="num">(03)</span>
+        <h2>Experience</h2>
+      </header>
+      <div class="jobs">
+        <article v-for="job in jobs" :key="job.company" class="job reveal">
+          <span class="when">{{ job.when }}</span>
+          <div>
+            <h3>{{ job.role }} <span>@ {{ job.company }}</span></h3>
+            <ul><li v-for="b in job.points" :key="b">{{ b }}</li></ul>
+          </div>
+        </article>
+        <article class="job reveal">
+          <span class="when">2016 — 2021</span>
+          <div>
+            <h3>B.Sc. Computer Science <span>@ STIKI Malang</span></h3>
+            <ul><li>Informatics major, GPA 3.65 / 4.00</li></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <footer id="contact" class="contact">
+      <p class="label">Have a project? Let's talk.</p>
+      <a href="mailto:biimoprakosoo@gmail.com" class="big-mail">biimoprakosoo<em>@gmail.com</em></a>
+      <div class="foot">
+        <span>© {{ new Date().getFullYear() }} Bimo Prakoso — Malang, ID</span>
+        <nav>
+          <a href="https://github.com/bimprakosoo" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://gitlab.com/bimprakosoo" target="_blank" rel="noopener">GitLab</a>
+          <a href="https://www.linkedin.com/in/bimooprakosoo/" target="_blank" rel="noopener">LinkedIn</a>
+        </nav>
+        <a href="#home">Back to top ↑</a>
+      </div>
+    </footer>
+  </div>
 </template>
 
 <script>
 import { defineComponent } from 'vue';
-import ScrollReveal from "scrollreveal";
-
-// Components
-import NavBar from "@/components/NavBar.vue";
+import ScrollReveal from 'scrollreveal';
+import NavBar from '@/components/NavBar.vue';
+import CodeTyper from '@/components/CodeTyper.vue';
 
 export default defineComponent({
   name: 'HomeView',
+  components: { NavBar, CodeTyper },
   mounted() {
-    const sr = ScrollReveal();
-
-    sr.reveal('.head', {origin: 'top', distance: '20px', duration: 1000});
-    sr.reveal('.padd', {origin: 'bottom', distance: '20px', duration: 1000});
-    sr.reveal('.port', {origin: 'left', distance: '20px', duration: 1000});
-    sr.reveal('.imgHover', {origin: 'right', distance: '20px', duration: 1000});
-    sr.reveal('.hire', {origin: 'bottom', distance: '20px', duration: 1000});
-
-    this.visibleItems = this.items.slice(0, this.loadCount);
+    ScrollReveal().reveal('.reveal', { distance: '30px', duration: 700, interval: 60, origin: 'bottom', easing: 'cubic-bezier(.2,.7,.2,1)' });
   },
   data() {
     return {
-      slider2: 50,
+      hovered: null,
+      selectedItem: null,
+      mouse: { x: 0, y: 0 },
+      marquee: ['Magento 2', 'PHP', 'Laravel', 'CodeIgniter', 'REST API', 'MySQL', 'Node.js', 'Vue.js', 'Git'],
+      services: [
+        { title: 'Magento 2', text: 'Custom modules, theme changes, catalog and checkout features, and integrations with payment, shipping or ERP systems.',
+          tools: ['PHP', 'Magento 2', 'MySQL'] },
+        { title: 'Backend & APIs', text: 'REST APIs and backends that frontend and mobile teams enjoy working with. Clean data models, predictable endpoints.',
+          tools: ['Laravel', 'CodeIgniter', 'Node.js'] },
+        { title: 'Web systems', text: 'Admin panels, POS and monitoring systems built end to end, from the database up to a usable interface.',
+          tools: ['Vue.js', 'JavaScript', 'Git'] },
+      ],
+      jobs: [
+        { when: 'Present', role: 'Magento 2 Developer', company: 'E-commerce company',
+          points: ['Building and maintaining Magento 2 stores: custom modules, theme work and integrations.'] },
+        { when: '2023', role: 'Freelance Backend Developer', company: 'United Tractors',
+          points: ['REST APIs for the navigation system of a house-building app.', 'Endpoints for monitoring and tracking ongoing housing projects.'] },
+        { when: '2020 — 2023', role: 'Backend Developer', company: 'PT. Digiponic Maju Jaya',
+          points: ['Built Haloteach and Nitromax end to end with CodeIgniter and MySQL.', 'Designed REST APIs for Halokes and the AutoGlaze backend in Laravel.', 'Led an intern team building an HRM application.'] },
+        { when: '2019', role: 'Backend Developer', company: 'Vividi Travel',
+          points: ['Led the migration of a travel web app from WordPress to CodeIgniter.'] },
+      ],
       items: [
-        { img: "haloteach.png", category : "Web", description: '\n' +
+        { title: 'Haloteach', stack: 'CodeIgniter, MySQL', img: "haloteach.png", category : "Web", description: '\n' +
             'Haloteach is a website where teachers and students can engage in online learning. For teachers, there are several features such as creating classes for students to choose from, creating quizzes, ' +
             'and uploading learning materials. As for students, they can select classes they want to take, participate in quizzes provided by teachers, access free materials from the classes they enroll in, and provide ratings for ' +
             'teachers/classes they attend. Additionally, Haloteach collaborates with external tutoring services that wish to enter the world of online learning.',
-          framework: "Built with Codeigniter And MySQL", url: ""
+          url: ""
         },
-        { img: "halokes.png", category : "Web", description: '\n' +
+        { title: 'Halokes', stack: 'CodeIgniter, MySQL', img: "halokes.png", category : "Web", description: '\n' +
             'Halokes is a website/application for school administration. In this system, the school can perform various tasks such as managing class schedules, the latest curriculum, teacher/student attendance, extracurricular activities, ' +
             'and more. On the other hand, students can submit assignments, view their grade history from past semesters, or check their attendance records.',
-          framework: "Built with Codeigniter and MySQL", url: ""
+          url: ""
         },
-        { img: "nitromax.png", category : "Web", description: 'Nitromax is a system designed to monitor nitrogen filling stations commonly found at gas stations. In addition to nitrogen filling, the system allows users to view sales data, such as tire repair transactions, ' +
+        { title: 'Nitromax', stack: 'CodeIgniter, MySQL', img: "nitromax.png", category : "Web", description: 'Nitromax is a system designed to monitor nitrogen filling stations commonly found at gas stations. In addition to nitrogen filling, the system allows users to view sales data, such as tire repair transactions, ' +
             'oil sales, tire replacement services, and more. Clients can perform various tasks on the Nitromax website, such as viewing sales data, modifying prices for goods/services, adding new services/products, monitoring operator attendance, and more. In addition to the website, ' +
             'Nitromax utilizes a mobile application to connect the nitrogen machine to the Nitromax system.',
-          framework: "Built with Codeigniter and MySQL", url: ""
+          url: ""
         },
-        { img: "autoglaze.png", category : "Web", description: 'Autoglaze is a POS system for car wash and other transactions. The application utilizes a mobile app and a website to monitor car wash transactions. The car wash service provider can perform various ' +
+        { title: 'Autoglaze POS', stack: 'Laravel, MySQL', img: "autoglaze.png", category : "Web", description: 'Autoglaze is a POS system for car wash and other transactions. The application utilizes a mobile app and a website to monitor car wash transactions. The car wash service provider can perform various ' +
             'actions using the application, such as inputting the car license plate, selecting services chosen by customers, adding desired extras, and more. Additionally, through the website system, the car wash service provider can monitor sales data, add new products/services, ' +
             'modify prices, create vouchers and promotions, and perform other related tasks.',
-          framework: "Built with Laravel and MySQL", url: ""
+          url: ""
         },
-        { img: "united_tractor.png", category : "Web", description: 'United Tractor is a website designed to monitor construction projects undertaken by United Tractor. It offers several features such as financial expense management, progress tracking for each construction project, a directory system, ' +
+        { title: 'United Tractors', stack: 'CodeIgniter, MySQL', img: "united_tractor.png", category : "Web", description: 'United Tractor is a website designed to monitor construction projects undertaken by United Tractor. It offers several features such as financial expense management, progress tracking for each construction project, a directory system, ' +
             'geolocation services, and more.',
-          framework: "Built with Codeigniter and MySQL", url: ""
-        },{ img: "track-task.png", category : "Web", description: 'A simple trello clone to track your task.',
-          framework: "Built with Next.js, React Drag and Drop, and Firebase", url: "https://simple-trello-theta.vercel.app/"
+          url: ""
         },
-        { img: "article-summarize.png", category : "Web", description: 'A simple application to summarize articles and youtube videos.',
-          framework: "Built with React.js, Vite, Tailwind.css, Redex, and RapidAPI", url: "https://article-youtube-summarize.vercel.app/"
+        { title: 'Simple Trello', stack: 'Next.js, Firebase', img: "track-task.png", category : "Web", description: 'A simple trello clone to track your task.',
+          url: "https://simple-trello-theta.vercel.app/"
         },
-        { img: "jeruk_emas.png", category : "Game", description: 'Jeruk Emas is a Unity-based game where the player\'s objective is to find the golden orange while avoiding enemy pursuit. The enemy objects utilize two algorithms to chase the player. The first algorithm is A*, which finds the fastest path to the player. ' +
+        { title: 'Article Summarizer', stack: 'React, Vite, RapidAPI', img: "article-summarize.png", category : "Web", description: 'A simple application to summarize articles and youtube videos.',
+          url: "https://article-youtube-summarize.vercel.app/"
+        },
+        { title: 'Jeruk Emas', stack: 'Unity, C#', img: "jeruk_emas.png", category : "Game", description: 'Jeruk Emas is a Unity-based game where the player\'s objective is to find the golden orange while avoiding enemy pursuit. The enemy objects utilize two algorithms to chase the player. The first algorithm is A*, which finds the fastest path to the player. ' +
             'The second algorithm is FSM (Finite State Machine), which has multiple states for chasing the player.',
-          framework: "Built with Unity", url: ""
+          url: ""
         },
-        { img: "link-changer.png", category : "Discord", description: 'A Discord Bot that has function to automatically modified url video from twitter, tiktok, and instagram so it can be played on discord without click the link because sometimes those url ' +
+        { title: 'Link Changer Bot', stack: 'Node.js, discord.js', img: "link-changer.png", category : "Discord bot", description: 'A Discord Bot that has function to automatically modified url video from twitter, tiktok, and instagram so it can be played on discord without click the link because sometimes those url ' +
             'got error and can not be played. It is using existing library from other people github, so the bot only change the url.',
-          framework: "Built with Node.js with discord.js plugin", url: "https://github.com/bimprakosoo/link-changer-bot"
+          url: "https://github.com/bimprakosoo/link-changer-bot"
         },
-        { img: "chatgpt.png", category : "Discord", description: 'A Discord Bot that can answer your question like chatGPT. Using gpt 3.5 as a model for this bot, now you can ask anything in your server.',
-          framework: "Built with Node.js with discord.js and openai", url: "https://github.com/bimprakosoo/chatGPT-bot"
+        { title: 'ChatGPT Bot', stack: 'Node.js, OpenAI', img: "chatgpt.png", category : "Discord bot", description: 'A Discord Bot that can answer your question like chatGPT. Using gpt 3.5 as a model for this bot, now you can ask anything in your server.',
+          url: "https://github.com/bimprakosoo/chatGPT-bot"
         },
       ],
-      loadCount: 6,
-      selectedCategory : 'All',
-      dialog: false,
-      selectedItem: null,
-      carouselIndex: 0,
     };
   },
-  computed: {
-    filteredItems() {
-      if (this.selectedCategory === 'All') {
-        return this.items.slice(0, this.loadCount);
-      } else {
-        return this.items.filter((item) => item.category === this.selectedCategory);
-      }
-    },
-    carouselItems() {
-      if (this.selectedCategory === 'All') {
-        return this.items;
-      } else {
-        return this.items.filter((item) => item.category === this.selectedItem.category);
-      }
-    },
-    visibleItems() {
-      return this.filteredItems.slice(0, 6);
-    }
-  },
   methods: {
-    selectCategory(category) {
-      this.selectedCategory = category;
+    onMove(e) {
+      this.mouse = { x: e.clientX + 24, y: e.clientY - 120 };
     },
-    getButtonColor(category) {
-      return this.selectedCategory === category ? '#FBDF7E' : '';
-    },
-    openModal(item, index) {
-      this.selectedItem = item;
-      this.carouselIndex = index;
-      this.dialog = true;
-    },
-    scroll(refName) {
-      const element = document.getElementById(refName);
-      element.scrollIntoView({behavior: "smooth"});
-    },
-    loadMore() {
-      this.loadCount += 6;
-      this.visibleItems = this.items.slice(0, this.loadCount);
-    }
-  },
-  components: {
-    NavBar,
   },
 });
 </script>
+
 <style scoped>
-.v-container {
-  padding: 16px 0;
+.page {
+  --paper: #efece6;
+  --ink: #141414;
+  --soft: #6b6862;
+  --rule: #141414;
+  --accent: #e8471c;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  --pad: clamp(20px, 4vw, 48px);
 }
-.head {
-  position: relative;
-  text-align: center;
-  padding: 12px;
-  margin-bottom: 6px;
-  height: 400px;
-  width: 100%;
- }
-.head:before {
-  content: " ";
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 50%;
-  background: #262A56;
-  transform: skew(0deg, 6deg);
+em { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
+.label { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); }
+.link {
+  color: var(--ink); text-decoration: none; font-weight: 500;
+  border-bottom: 1px solid var(--ink); padding-bottom: 2px;
 }
-.head:after {
-  content: " ";
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: 50%;
-  background: #262A56;
-  transform: skew(0deg, -6deg);
+.link:hover { color: var(--accent); border-color: var(--accent); }
+
+/* hero */
+.hero {
+  padding: clamp(110px, 18vh, 200px) var(--pad) 48px;
 }
-.first {
-  width: 100%;
-  height: 280px;
-  text-align: center;
-  padding: 2rem 2rem;
+.display {
+  font-size: clamp(3.4rem, 11.5vw, 13rem);
+  font-weight: 800;
+  line-height: .88;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
 }
-.child {
-  display: inline-block;
-  padding: 2rem 1rem;
-  vertical-align: middle;
-  text-align: center;
-  margin-right: 8px;
+.display .line { display: block; }
+.display em {
+  display: inline-block; line-height: 1; padding-bottom: .12em;
+  text-transform: none; color: var(--accent); letter-spacing: -.02em;
 }
-.imgHover {
-  padding: 0 200px;
+.hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; }
+.typer { flex: 1; min-width: 320px; max-width: 640px; margin-bottom: .6rem; }
+@media (max-width: 1279px) { .typer { display: none; } }
+.hero-foot {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 32px;
+  margin-top: 48px; padding-top: 20px;
+  border-top: 1px solid var(--rule);
 }
-.hire {
-  width: 100%;
-  height: 200px;
-  padding: 0 200px;
-  background-color: #262A56;
-  margin-top: -24px;
+.intro { max-width: 440px; font-size: 1.1rem; line-height: 1.5; }
+.hero-meta { display: flex; gap: 28px; }
+
+/* marquee */
+.marquee {
+  overflow: hidden; background: var(--ink); color: var(--paper);
+  padding: 18px 0; white-space: nowrap;
 }
-.text-description {
-  padding: 16px;
-  font-size: 16px;
-  text-align: justify;
+.track { display: inline-flex; animation: scroll 30s linear infinite; }
+.track span { font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 500; padding-right: .5em; }
+.track b { color: var(--accent); font-weight: 400; margin: 0 .4em; }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+/* sections */
+.section { padding: 120px var(--pad) 0; }
+.sec-head {
+  display: flex; align-items: baseline; gap: 24px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--rule);
 }
-.text-framework {
-  padding: 16px;
-  font-size: 18px;
-  text-align: center;
+.sec-head h2 { font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -.03em; }
+.num, .count { font-size: .9rem; color: var(--soft); }
+.count { margin-left: auto; }
+
+/* work rows */
+.rows { list-style: none; padding: 0; }
+.row {
+  display: grid; grid-template-columns: 60px 1fr 1fr 140px; align-items: baseline;
+  gap: 16px; padding: 22px 0; border-bottom: 1px solid rgba(20, 20, 20, .2);
+  cursor: pointer; transition: padding .3s, color .3s;
 }
-.text-url {
-  padding: 16px;
-  font-size: 18px;
-  text-align: center;
+.row:hover { padding-left: 16px; color: var(--accent); }
+.idx, .cat { font-size: .85rem; color: var(--soft); }
+.cat { text-align: right; text-transform: uppercase; letter-spacing: .04em; }
+.title { font-size: clamp(1.5rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -.03em; }
+.stack { color: var(--soft); }
+.peek {
+  position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none;
+  width: 320px; height: 220px; object-fit: cover;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .2);
 }
-a:link {
-  color: #000000;
+@media (hover: none) { .peek { display: none; } }
+
+/* services */
+.services { display: grid; grid-template-columns: repeat(3, 1fr); }
+.service { padding: 32px 32px 32px 0; border-right: 1px solid rgba(20, 20, 20, .2); }
+.service + .service { padding-left: 32px; }
+.service:last-child { border-right: 0; }
+.service h3 { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: 12px; }
+.service p { color: var(--soft); line-height: 1.6; margin-bottom: 20px; }
+.service ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.service li { border: 1px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-size: .85rem; }
+
+/* experience */
+.job {
+  display: grid; grid-template-columns: 200px 1fr; gap: 24px;
+  padding: 28px 0; border-bottom: 1px solid rgba(20, 20, 20, .2);
 }
-a:visited {
-  color: #000000;
+.when { color: var(--soft); font-variant-numeric: tabular-nums; }
+.job h3 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: 10px; }
+.job h3 span { font-weight: 400; color: var(--soft); }
+.job ul { padding-left: 18px; color: var(--soft); line-height: 1.7; }
+
+/* contact */
+.contact {
+  margin-top: 140px; background: var(--ink); color: var(--paper);
+  padding: 100px var(--pad) 32px;
 }
-.social-icons {
-  position: fixed;
-  bottom: 20px; /* Adjust the bottom position as needed */
-  left: 20px; /* Adjust the left position as needed */
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.contact .label { color: #a5a29c; }
+.big-mail {
+  display: block; margin: 16px 0 100px;
+  font-size: clamp(2rem, 7.5vw, 7.5rem); font-weight: 600; letter-spacing: -.04em;
+  color: var(--paper); text-decoration: none; word-break: break-all;
+  transition: color .3s;
+}
+.big-mail:hover { color: var(--accent); }
+.foot {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  padding-top: 20px; border-top: 1px solid #3a3a3a; font-size: .85rem;
+}
+.foot a { color: var(--paper); text-decoration: none; }
+.foot a:hover { color: var(--accent); }
+.foot nav { display: flex; gap: 24px; }
+
+/* modal */
+.modal { background: #efece6; color: #141414; position: relative; max-height: 90vh; overflow-y: auto; }
+.modal img { width: 100%; max-height: 460px; object-fit: contain; background: #dedad2; display: block; }
+.modal-body { display: grid; grid-template-columns: 1fr 1.4fr; gap: 32px; padding: 32px; }
+.modal-body h3 { font-size: 2.4rem; font-weight: 600; letter-spacing: -.03em; margin-top: 6px; }
+.modal-body p { line-height: 1.65; margin-bottom: 20px; }
+.close {
+  position: absolute; top: 14px; right: 14px;
+  background: #141414; color: #efece6; padding: 6px 14px; font-size: .8rem;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+
+@media (max-width: 800px) {
+  .hero-foot { flex-direction: column; align-items: flex-start; }
+  .row { grid-template-columns: 36px 1fr; }
+  .stack { grid-column: 2; }
+  .cat { display: none; }
+  .services { grid-template-columns: 1fr; }
+  .service, .service + .service { padding: 28px 0; border-right: 0; border-bottom: 1px solid rgba(20, 20, 20, .2); }
+  .job { grid-template-columns: 1fr; gap: 8px; }
+  .modal-body { grid-template-columns: 1fr; }
 }
 </style>

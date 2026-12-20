@@ -16,3 +16,8 @@ export default {
   }),
 }
 </script>
+
+<style>
+html { scroll-behavior: smooth; background: #efece6; }
+section[id] { scroll-margin-top: 72px; }
+</style>

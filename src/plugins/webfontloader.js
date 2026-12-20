@@ -9,7 +9,7 @@ export async function loadFonts () {
 
   webFontLoader.load({
     google: {
-      families: ['Roboto:100,300,400,500,700,900&display=swap'],
+      families: ['Inter Tight:400,500,600,800', 'Instrument Serif:400,400i&display=swap'],
     },
   })
 }
